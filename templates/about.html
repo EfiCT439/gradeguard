@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About GradeGuard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a class="navbar-brand" href="/">
+      <span class="brand-icon">🎓</span> Grade<strong>Guard</strong>
+    </a>
+    <div class="nav-links">
+      <a href="/">Predict</a>
+      <a href="/about" class="active">About</a>
+    </div>
+  </div>
+</nav>
+
+<section class="about-hero">
+  <div class="container">
+    <h1 class="hero-title">About <em>GradeGuard</em></h1>
+    <p class="hero-sub">An AI-powered academic early-warning system built for UB students.</p>
+  </div>
+</section>
+
+<section class="about-content">
+  <div class="container">
+    <div class="about-grid">
+
+      <div class="about-card">
+        <div class="about-icon">🎯</div>
+        <h3>The Problem</h3>
+        <p>Many UB students only find out they are at risk of failing <em>after</em> results are released — when it's too late to act. GradeGuard gives you an early warning during the semester so you can change course.</p>
+      </div>
+
+      <div class="about-card">
+        <div class="about-icon">🤖</div>
+        <h3>The Model</h3>
+        <p>GradeGuard uses a <strong>Decision Tree Classifier</strong> trained on student performance data. It analyses your study habits, attendance, CA scores, assignments, and sleep to predict your likely outcome.</p>
+      </div>
+
+      <div class="about-card">
+        <div class="about-icon">🔒</div>
+        <h3>Privacy</h3>
+        <p>No account needed. No data stored permanently. Everything you enter stays in your browser session only. GradeGuard is a self-assessment tool — not connected to any official UB system.</p>
+      </div>
+
+      <div class="about-card">
+        <div class="about-icon">⚙️</div>
+        <h3>Tech Stack</h3>
+        <p>Built with <strong>Python + Flask</strong> (backend), <strong>scikit-learn</strong> (ML), <strong>Bootstrap 5</strong> (frontend). Containerized with <strong>Docker</strong>, CI/CD via <strong>GitHub Actions</strong>, deployed on <strong>Render.com</strong>.</p>
+      </div>
+
+    </div>
+
+    <div class="about-author mt-5 text-center">
+      <p>Built by <strong>Efi Agbor Johnson Tanyi</strong> (CT25A439)<br>
+      Department of Computer Engineering · University of Buea</p>
+      <a href="/" class="btn-predict mt-3 d-inline-block">← Make a Prediction</a>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="container text-center">
+    <p>GradeGuard · Built for University of Buea students · <span id="year"></span></p>
+    <p class="footer-sub">For self-assessment only. Not an official UB tool.</p>
+  </div>
+</footer>
+
+<script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# ── GradeGuard Dockerfile ──────────────────────────────────────────────────
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install dependencies first (layer caching)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy app source
+COPY . .
+
+# Expose the port Render / Gunicorn will use
+EXPOSE 5000
+
+# Start with Gunicorn (production WSGI server)
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "app:app"]

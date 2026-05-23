@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GradeGuard — UB Academic Predictor</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a class="navbar-brand" href="/">
+      <span class="brand-icon">🎓</span> Grade<strong>Guard</strong>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="active">Predict</a>
+      <a href="/about">About</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<header class="hero">
+  <div class="container text-center">
+    <div class="badge-pill mb-3">AI-Powered · {{ accuracy }}% Model Accuracy</div>
+    <h1 class="hero-title">Know your<br><em>academic standing</em><br>before results drop.</h1>
+    <p class="hero-sub">Enter your semester indicators below and GradeGuard will predict<br>whether you're on track to <strong>Pass</strong> or <strong>At Risk</strong>.</p>
+    <a href="#predict-form" class="btn btn-primary-gg mt-3">Start Prediction ↓</a>
+  </div>
+</header>
+
+<!-- ── Form ── -->
+<section class="form-section" id="predict-form">
+  <div class="container">
+    <div class="form-card mx-auto">
+
+      <div class="form-header">
+        <h2>Your Academic Indicators</h2>
+        <p>Reflect on your current semester. Answer as honestly as you can.</p>
+      </div>
+
+      <div id="error-banner" class="error-banner d-none"></div>
+
+      <div class="row g-4 mt-1">
+
+        <!-- Study Hours -->
+        <div class="col-md-6">
+          <div class="input-group-gg">
+            <label>📚 Study Hours Per Week</label>
+            <input type="number" id="study_hours" class="form-control-gg"
+                   min="0" max="24" step="0.5" placeholder="e.g. 5" />
+            <span class="hint">How many hours/week do you study on average?</span>
+          </div>
+        </div>
+
+        <!-- Attendance -->
+        <div class="col-md-6">
+          <div class="input-group-gg">
+            <label>🏫 Class Attendance (%)</label>
+            <input type="number" id="attendance" class="form-control-gg"
+                   min="0" max="100" step="1" placeholder="e.g. 75" />
+            <span class="hint">What percentage of lectures do you attend?</span>
+          </div>
+        </div>
+
+        <!-- Assignments -->
+        <div class="col-md-6">
+          <div class="input-group-gg">
+            <label>📝 Assignment Submission</label>
+            <div class="toggle-row">
+              <button class="toggle-btn active" id="btn-yes" onclick="setAssignment(1)">✅ Yes, most of them</button>
+              <button class="toggle-btn" id="btn-no"  onclick="setAssignment(0)">❌ No, I miss many</button>
+            </div>
+            <input type="hidden" id="assignments" value="1" />
+          </div>
+        </div>
+
+        <!-- CA Score -->
+        <div class="col-md-6">
+          <div class="input-group-gg">
+            <label>📊 Average CA Score</label>
+            <input type="number" id="ca_score" class="form-control-gg"
+                   min="0" max="100" step="0.5" placeholder="e.g. 58" />
+            <span class="hint">Your average Continuous Assessment score (out of 100)</span>
+          </div>
+        </div>
+
+        <!-- Sleep -->
+        <div class="col-md-6 offset-md-3">
+          <div class="input-group-gg">
+            <label>😴 Average Sleep Hours / Night</label>
+            <input type="number" id="sleep_hours" class="form-control-gg"
+                   min="0" max="12" step="0.5" placeholder="e.g. 7" />
+            <span class="hint">How many hours of sleep do you get per night?</span>
+          </div>
+        </div>
+
+      </div><!-- row -->
+
+      <div class="text-center mt-4">
+        <button class="btn-predict" id="predict-btn" onclick="submitPrediction()">
+          <span id="btn-text">🔮 Predict My Result</span>
+          <span id="btn-spinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-2"></span>Analysing...
+          </span>
+        </button>
+      </div>
+
+    </div><!-- form-card -->
+  </div>
+</section>
+
+<!-- ── Result Modal ── -->
+<div class="modal fade" id="resultModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content result-modal" id="result-modal-inner">
+
+      <div class="modal-body text-center p-5">
+        <div class="result-icon" id="result-icon">🏆</div>
+        <h2 class="result-label mt-3" id="result-label">—</h2>
+        <div class="confidence-ring mt-2" id="confidence-display">—</div>
+        <p class="result-sub" id="result-sub">—</p>
+
+        <div id="tips-section" class="tips-box mt-4 text-start d-none">
+          <h6>💡 Recommendations</h6>
+          <ul id="tips-list"></ul>
+        </div>
+
+        <button class="btn-predict mt-4" onclick="tryAgain()">Try Another Prediction</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── History ── -->
+<section class="history-section">
+  <div class="container">
+    <h3 class="section-title">Session History</h3>
+    <div id="history-list" class="history-list">
+      <p class="text-muted text-center fst-italic">Your predictions this session will appear here.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="container text-center">
+    <p>GradeGuard · Built for University of Buea students · <span id="year"></span></p>
+    <p class="footer-sub">Model accuracy: <strong>{{ accuracy }}%</strong> · For self-assessment only. Not an official UB tool.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
