@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Timetable — GradeGuard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    /* ── Timetable-specific styles ── */
+    .course-row {
+      background: var(--navy-lt);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      animation: slideIn 0.25s ease;
+    }
+    .course-row input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      background: var(--navy);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .course-row input[type="text"]:focus { border-color: var(--gold); }
+    .course-row input[type="text"]::placeholder { color: var(--text-muted); }
+
+    .difficulty-select {
+      background: var(--navy);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .difficulty-select:focus { border-color: var(--gold); }
+
+    .remove-btn {
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .remove-btn:hover { background: rgba(239,68,68,0.3); }
+
+    .day-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--navy-lt);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      user-select: none;
+    }
+    .day-toggle.selected {
+      background: rgba(240,165,0,0.15);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .day-toggle input { display: none; }
+
+    /* ── Timetable output ── */
+    .timetable-wrap {
+      overflow-x: auto;
+      margin-top: 32px;
+    }
+    .timetable {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .timetable th {
+      background: var(--navy-mid);
+      color: var(--gold);
+      padding: 12px 10px;
+      text-align: center;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.07);
+      white-space: nowrap;
+    }
+    .timetable td {
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.06);
+      vertical-align: middle;
+      min-width: 110px;
+    }
+    .timetable td.time-col {
+      color: var(--gold);
+      font-weight: 600;
+      background: var(--navy-mid);
+      white-space: nowrap;
+      min-width: 90px;
+    }
+    .cell-course {
+      background: var(--card-bg);
+      border-radius: 6px;
+      padding: 8px 6px;
+      line-height: 1.4;
+    }
+    .cell-course .course-name { font-weight: 600; color: var(--text); font-size: 0.85rem; }
+    .cell-course .course-tag  { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+    .cell-free { color: var(--text-muted); font-size: 0.8rem; font-style: italic; }
+    .cell-break {
+      background: rgba(240,165,0,0.07);
+      border-radius: 6px;
+      padding: 6px;
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .diff-hard   { border-left: 3px solid #ef4444 !important; }
+    .diff-medium { border-left: 3px solid #f59e0b !important; }
+    .diff-easy   { border-left: 3px solid #22c55e !important; }
+
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-muted); }
+    .legend-dot  { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+    .add-course-btn {
+      background: rgba(240,165,0,0.1);
+      border: 1px dashed rgba(240,165,0,0.4);
+      border-radius: 10px;
+      color: var(--gold);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 12px;
+      width: 100%;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-bottom: 8px;
+    }
+    .add-course-btn:hover { background: rgba(240,165,0,0.18); }
+
+    .print-btn {
+      background: var(--navy-lt);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.9rem;
+      padding: 10px 22px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .print-btn:hover { background: var(--navy-mid); }
+
+    @media print {
+      nav, .form-section, footer, .print-btn, .btn-predict { display: none !important; }
+      .timetable-wrap { margin-top: 0; }
+      body { background: white !important; color: black !important; }
+      .timetable th { background: #0d1b2a !important; color: #f0a500 !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a class="navbar-brand" href="/">
+      <span class="brand-icon">🎓</span> Grade<strong>Guard</strong>
+    </a>
+    <div class="nav-links">
+      <a href="/">Predict</a>
+      <a href="/timetable" class="active">Timetable</a>
+      <a href="/about">About</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<header class="hero" style="padding: 60px 0 40px;">
+  <div class="container text-center">
+    <div class="badge-pill mb-3">New Feature · Smart Study Planner</div>
+    <h1 class="hero-title">Generate Your <em>Study Timetable</em></h1>
+    <p class="hero-sub">Enter your courses, choose your study days, and GradeGuard will<br>build a personalised weekly study schedule for you.</p>
+  </div>
+</header>
+
+<!-- ── Form ── -->
+<section class="form-section" style="padding: 30px 0 60px;">
+  <div class="container">
+    <div class="form-card mx-auto" style="max-width: 900px;">
+
+      <div class="form-header">
+        <h2>Your Courses</h2>
+        <p>Add each course you are taking this semester. Rate its difficulty so GradeGuard gives harder courses more study time.</p>
+      </div>
+
+      <div id="courses-list" class="mt-4"></div>
+
+      <button class="add-course-btn" onclick="addCourse()">+ Add Course</button>
+
+      <!-- Days selection -->
+      <div class="mt-4">
+        <label class="d-block mb-2" style="font-weight:600; font-size:0.9rem;">📅 Select Your Available Study Days</label>
+        <div class="d-flex flex-wrap gap-2" id="days-container">
+          {% for day in ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] %}
+          <label class="day-toggle {% if day not in ['Saturday','Sunday'] %}selected{% endif %}">
+            <input type="checkbox" value="{{ day }}" {% if day not in ['Saturday','Sunday'] %}checked{% endif %} onchange="toggleDay(this)">
+            {{ day }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Study hours per day -->
+      <div class="mt-4">
+        <div class="input-group-gg">
+          <label>⏰ Study Hours Available Per Day</label>
+          <input type="number" id="hours-per-day" class="form-control-gg" min="1" max="12" value="4" style="max-width:200px;" />
+          <span class="hint">How many hours can you study on each selected day?</span>
+        </div>
+      </div>
+
+      <div id="tt-error" class="error-banner d-none mt-3"></div>
+
+      <div class="text-center mt-4">
+        <button class="btn-predict" onclick="generateTimetable()">
+          📅 Generate My Study Timetable
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ── Timetable Output ── -->
+    <div id="timetable-output" class="d-none mt-4">
+      <div class="form-card mx-auto" style="max-width: 1100px;">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+          <h2 style="font-family:'DM Serif Display',serif; margin:0;">Your Weekly Study Timetable</h2>
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <!-- Legend -->
+            <div class="legend-item"><div class="legend-dot" style="background:#ef4444;"></div> Hard</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div> Medium</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#22c55e;"></div> Easy</div>
+            <button class="print-btn" onclick="window.print()">🖨️ Print</button>
+          </div>
+        </div>
+        <div class="timetable-wrap">
+          <table class="timetable" id="timetable-table"></table>
+        </div>
+        <p class="mt-3" style="font-size:0.82rem; color:var(--text-muted);">
+          💡 Harder courses are given more time slots. Adjust your daily hours or days above and regenerate anytime.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="container text-center">
+    <p>GradeGuard · Built for University of Buea students · <span id="year"></span></p>
+    <p class="footer-sub">For self-assessment only. Not an official UB tool.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/timetable.js') }}"></script>
+</body>
+</html>
